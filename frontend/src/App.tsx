@@ -1,4 +1,4 @@
-
+import './App.css'
 import { useState } from "react";
 import {
   PawPrint, Bell, Settings, Heart, Utensils,
