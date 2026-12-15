@@ -1,6 +1,15 @@
 
 export type PetSpecies = "cat" | "dog" | "rabbit";
 
+export type PetAction = "feed" | "pet" | "play" | "rest";
+
+export type PetMood =
+  | "happy"
+  | "sleepy"
+  | "hungry"
+  | "excited"
+  | "content";
+
 export interface PetState {
   name: string;
   species: PetSpecies;
@@ -12,5 +21,3 @@ export interface PetState {
   experience: number;
   mood: string;
 }
-
-export type PetAction = "feed" | "pet" | "play" | "rest";
