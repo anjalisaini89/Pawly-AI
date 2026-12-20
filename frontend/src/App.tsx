@@ -16,11 +16,11 @@ import {
 
 import { usePet } from "./hooks/usePet";
 import type { PetAction } from "./types/pet";
+import { PetCharacter } from "./components/PetCharacter";
 
 function App() {
   const { pet, reaction, canPerform, performAction } = usePet();
 
-  // Pet statistics
   const stats = [
     {
       label: "Hunger",
@@ -48,7 +48,6 @@ function App() {
     },
   ];
 
-  // Pet interaction buttons
   const actions: {
     id: PetAction;
     label: string;
@@ -140,7 +139,7 @@ function App() {
           {/* PET ROOM */}
           <section className="lg:col-span-2 bg-gradient-to-br from-[#e9ddff] via-[#f2eaff] to-[#dedaff] rounded-[2rem] p-6 md:p-10 min-h-[430px] relative overflow-hidden shadow-sm">
 
-            {/* Decorations */}
+            {/* DECORATIONS */}
             <div className="absolute top-8 left-10 text-yellow-400">
               <Star size={25} fill="currentColor" />
             </div>
@@ -153,7 +152,7 @@ function App() {
               <Sparkles size={20} />
             </div>
 
-            {/* Room Header */}
+            {/* ROOM HEADER */}
             <div className="flex justify-between items-start relative z-10">
               <div>
                 <span className="bg-white/70 text-purple-600 text-xs font-bold px-4 py-2 rounded-full">
@@ -179,29 +178,14 @@ function App() {
             </div>
 
             {/* PET CHARACTER */}
-            <div className="flex flex-col items-center justify-center py-8 relative z-10">
-
-              <div className="text-9xl md:text-[140px] animate-bounce [animation-duration:3s] select-none drop-shadow-xl">
-                🐈
-              </div>
-
-              <h3 className="text-2xl font-black mt-2">
-                {pet.name}
-              </h3>
-
-              <p className="text-purple-500 text-sm mt-1">
-                {pet.mood}
-              </p>
-
-              {/* Pet Reaction */}
-              <div className="bg-white/80 rounded-2xl px-5 py-3 mt-5 shadow-sm">
-                <p className="text-sm font-semibold text-purple-700">
-                  "{reaction}"
-                </p>
-              </div>
+            <div className="relative z-10">
+              <PetCharacter
+                mood={pet.mood}
+                reaction={reaction}
+              />
             </div>
 
-            {/* Floor */}
+            {/* FLOOR */}
             <div className="absolute bottom-0 left-0 right-0 h-5 bg-purple-200/60" />
           </section>
 
@@ -218,7 +202,7 @@ function App() {
               </span>
             </div>
 
-            {/* Individual Stats */}
+            {/* INDIVIDUAL STATS */}
             <div className="space-y-7">
               {stats.map((stat) => {
                 const Icon = stat.icon;
@@ -262,7 +246,6 @@ function App() {
 
             {/* EXPERIENCE */}
             <div className="mt-9 bg-purple-50 rounded-2xl p-4">
-
               <div className="flex justify-between text-sm font-bold mb-2">
                 <span>⭐ Experience</span>
 
@@ -296,7 +279,6 @@ function App() {
 
         {/* PET ACTIONS */}
         <section className="mt-6 bg-white rounded-[2rem] p-6 shadow-sm">
-
           <div className="mb-5">
             <h3 className="text-xl font-black">
               Spend time with Pawly
