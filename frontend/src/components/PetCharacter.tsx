@@ -8,41 +8,63 @@ export function PetCharacter({ mood, reaction }: PetCharacterProps) {
   const currentMood = mood.toLowerCase();
 
   const getExpression = () => {
-    if (currentMood.includes("sleep")) return "😴";
-    if (currentMood.includes("hungry")) return "🥺";
-    if (currentMood.includes("excited")) return "😻";
-    if (currentMood.includes("happy")) return "😸";
+    if (currentMood.includes("sleep") || currentMood.includes("rest")) {
+      return "😴";
+    }
+
+    if (currentMood.includes("hungry") || currentMood.includes("food")) {
+      return "🥺";
+    }
+
+    if (currentMood.includes("excited") || currentMood.includes("play")) {
+      return "😻";
+    }
+
+    if (currentMood.includes("happy") || currentMood.includes("love")) {
+      return "😸";
+    }
+
     return "🐱";
   };
 
-  return (
-    <div className="flex flex-col items-center justify-center py-8">
-      <div className="relative mb-5">
-        <div className="absolute inset-0 scale-150 rounded-full bg-purple-300/20 blur-3xl" />
+  const isSleeping =
+    currentMood.includes("sleep") || currentMood.includes("rest");
 
-        <div className="relative animate-bounce text-8xl drop-shadow-xl">
+  return (
+    <div className="flex flex-col items-center justify-center py-8 relative">
+      <div className="relative mb-4">
+        <div className="absolute inset-0 rounded-full bg-purple-300/30 blur-3xl scale-150" />
+
+        <div
+          className={`relative select-none text-9xl md:text-[140px] drop-shadow-xl ${
+            isSleeping
+              ? "animate-pulse"
+              : "animate-bounce [animation-duration:3s]"
+          }`}
+        >
           {getExpression()}
         </div>
 
-        <span className="absolute -right-5 top-0 animate-pulse text-2xl">
+        <span className="absolute -top-2 -right-6 text-2xl animate-pulse">
           ✨
         </span>
-        <span className="absolute -left-6 bottom-2 text-xl">
+
+        <span className="absolute bottom-2 -left-7 text-xl">
           💜
         </span>
       </div>
 
-      <h2 className="text-2xl font-bold text-purple-950">
-        Pawly
-      </h2>
+      <h3 className="text-2xl font-black mt-2">Pawly</h3>
 
-      <p className="mt-2 rounded-full bg-purple-100 px-5 py-2 text-sm text-purple-700">
-        {reaction || mood}
+      <p className="text-purple-500 text-sm mt-1">
+        {mood}
       </p>
 
-      <p className="mt-3 text-xs text-purple-400">
-        Your little work companion ♡
-      </p>
+      <div className="bg-white/80 rounded-2xl px-5 py-3 mt-5 shadow-sm">
+        <p className="text-sm font-semibold text-purple-700">
+          "{reaction}"
+        </p>
+      </div>
     </div>
   );
 }
