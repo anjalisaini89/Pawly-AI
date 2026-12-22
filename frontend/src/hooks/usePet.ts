@@ -50,22 +50,21 @@ function loadPet(): PetState {
   }
 }
 
-const actionEffects: Record<
-  PetAction,
-  Partial<PetState>
-> = {
+const actionEffects: Record<PetAction, Partial<PetState>> = {
   feed: {
     hunger: -25,
     happiness: 5,
     experience: 5,
     mood: "That was delicious!",
   },
+
   pet: {
     happiness: 10,
     friendship: 10,
     experience: 5,
     mood: "Feeling loved!",
   },
+
   play: {
     happiness: 15,
     energy: -20,
@@ -73,6 +72,7 @@ const actionEffects: Record<
     experience: 10,
     mood: "That was so much fun!",
   },
+
   rest: {
     energy: 25,
     mood: "A little nap sounds perfect...",
@@ -88,14 +88,24 @@ const reactions: Record<PetAction, string> = {
 
 export function usePet() {
   const [pet, setPet] = useState<PetState>(loadPet);
+
   const [reaction, setReaction] = useState(
     "Purr... you're finally here! 🐾"
   );
 
+  // Track the most recent interaction.
+  const [lastAction, setLastAction] =
+    useState<PetAction | null>(null);
+
+  // Increment to retrigger animations on repeated actions.
+  const [actionVersion, setActionVersion] = useState(0);
+
+  // Persist pet state.
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pet));
   }, [pet]);
 
+  // Check whether an action is available.
   const canPerform = (action: PetAction): boolean => {
     switch (action) {
       case "feed":
@@ -109,14 +119,23 @@ export function usePet() {
 
       case "pet":
         return true;
+
+      default:
+        return false;
     }
   };
 
+  // Perform pet interaction.
   const performAction = (action: PetAction) => {
     if (!canPerform(action)) return;
 
     const effects = actionEffects[action];
 
+    // Trigger character animation.
+    setLastAction(action);
+    setActionVersion((version) => version + 1);
+
+    // Update pet statistics.
     setPet((previous) => {
       const next = { ...previous };
 
@@ -148,10 +167,14 @@ export function usePet() {
         next.mood = effects.mood;
       }
 
-      const xp = previous.experience + (effects.experience ?? 0);
+      // XP and level progression.
+      const xp =
+        previous.experience + (effects.experience ?? 0);
 
       if (xp >= 100) {
-        next.level = previous.level + Math.floor(xp / 100);
+        next.level =
+          previous.level + Math.floor(xp / 100);
+
         next.experience = xp % 100;
       } else {
         next.experience = xp;
@@ -160,12 +183,15 @@ export function usePet() {
       return next;
     });
 
+    // Update character dialogue.
     setReaction(reactions[action]);
   };
 
   return {
     pet,
     reaction,
+    lastAction,
+    actionVersion,
     canPerform,
     performAction,
   };
