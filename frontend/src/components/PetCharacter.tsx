@@ -7,49 +7,157 @@ interface PetCharacterProps {
 export function PetCharacter({ mood, reaction }: PetCharacterProps) {
   const currentMood = mood.toLowerCase();
 
-  const getExpression = () => {
-    if (currentMood.includes("sleep") || currentMood.includes("rest")) {
-      return "😴";
-    }
+  const sleeping =
+    currentMood.includes("sleep") ||
+    currentMood.includes("rest");
 
-    if (currentMood.includes("hungry") || currentMood.includes("food")) {
-      return "🥺";
-    }
+  const hungry =
+    currentMood.includes("hungry");
 
-    if (currentMood.includes("excited") || currentMood.includes("play")) {
-      return "😻";
-    }
-
-    if (currentMood.includes("happy") || currentMood.includes("love")) {
-      return "😸";
-    }
-
-    return "🐱";
-  };
-
-  const isSleeping =
-    currentMood.includes("sleep") || currentMood.includes("rest");
+  const excited =
+    currentMood.includes("excited") ||
+    currentMood.includes("play");
 
   return (
     <div className="flex flex-col items-center justify-center py-8 relative">
-      <div className="relative mb-4">
-        <div className="absolute inset-0 rounded-full bg-purple-300/30 blur-3xl scale-150" />
-
-        <div
-          className={`relative select-none text-9xl md:text-[140px] drop-shadow-xl ${
-            isSleeping
-              ? "animate-pulse"
-              : "animate-bounce [animation-duration:3s]"
-          }`}
+      {/* Mascot */}
+      <div
+        className={`relative w-64 h-64 ${
+          sleeping
+            ? "animate-pulse"
+            : "animate-bounce [animation-duration:3s]"
+        }`}
+      >
+        <svg
+          viewBox="0 0 260 260"
+          className="w-full h-full drop-shadow-xl"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Pawly, a cute lavender kitten"
         >
-          {getExpression()}
-        </div>
+          {/* Tail */}
+          <path
+            d="M185 185 C240 195 238 120 205 132"
+            fill="none"
+            stroke="#9B7AD8"
+            strokeWidth="20"
+            strokeLinecap="round"
+          />
 
-        <span className="absolute -top-2 -right-6 text-2xl animate-pulse">
+          {/* Ears */}
+          <path
+            d="M65 105 L70 35 Q73 20 87 39 L116 76 Z"
+            fill="#B99AEF"
+            stroke="#8060B5"
+            strokeWidth="4"
+          />
+          <path
+            d="M145 76 L175 39 Q190 20 193 35 L197 105 Z"
+            fill="#B99AEF"
+            stroke="#8060B5"
+            strokeWidth="4"
+          />
+
+          {/* Inner ears */}
+          <path
+            d="M76 82 L80 51 L100 78 Z"
+            fill="#F3B5D0"
+          />
+          <path
+            d="M160 78 L182 51 L186 82 Z"
+            fill="#F3B5D0"
+          />
+
+          {/* Body */}
+          <ellipse
+            cx="130"
+            cy="190"
+            rx="77"
+            ry="59"
+            fill="#B99AEF"
+            stroke="#8060B5"
+            strokeWidth="4"
+          />
+
+          {/* Face */}
+          <circle
+            cx="130"
+            cy="115"
+            r="77"
+            fill="#CBB5F5"
+            stroke="#8060B5"
+            strokeWidth="4"
+          />
+
+          {/* Cheeks */}
+          <ellipse cx="82" cy="133" rx="16" ry="9" fill="#F29FBD" opacity=".7" />
+          <ellipse cx="178" cy="133" rx="16" ry="9" fill="#F29FBD" opacity=".7" />
+
+          {/* Eyes */}
+          {sleeping ? (
+            <>
+              <path d="M91 110 Q101 120 111 110" fill="none" stroke="#49365E" strokeWidth="5" strokeLinecap="round" />
+              <path d="M149 110 Q159 120 169 110" fill="none" stroke="#49365E" strokeWidth="5" strokeLinecap="round" />
+            </>
+          ) : (
+            <>
+              <ellipse cx="101" cy="108" rx="8" ry="12" fill="#49365E" />
+              <ellipse cx="159" cy="108" rx="8" ry="12" fill="#49365E" />
+              <circle cx="104" cy="104" r="3" fill="white" />
+              <circle cx="162" cy="104" r="3" fill="white" />
+            </>
+          )}
+
+          {/* Nose */}
+          <path
+            d="M124 124 Q130 118 136 124 Q130 133 124 124"
+            fill="#E98BAF"
+          />
+
+          {/* Mouth */}
+          {excited ? (
+            <path
+              d="M117 137 Q130 153 143 137"
+              fill="none"
+              stroke="#49365E"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          ) : hungry ? (
+            <ellipse cx="130" cy="140" rx="5" ry="7" fill="#49365E" />
+          ) : (
+            <path
+              d="M130 131 Q124 140 117 135 M130 131 Q136 140 143 135"
+              fill="none"
+              stroke="#49365E"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          )}
+
+          {/* Paws */}
+          <ellipse cx="93" cy="225" rx="20" ry="12" fill="#E8DDFB" />
+          <ellipse cx="167" cy="225" rx="20" ry="12" fill="#E8DDFB" />
+
+          {/* Chest */}
+          <ellipse cx="130" cy="188" rx="35" ry="39" fill="#E8DDFB" />
+
+          {/* Collar */}
+          <path
+            d="M95 165 Q130 185 165 165"
+            fill="none"
+            stroke="#F08CB8"
+            strokeWidth="8"
+            strokeLinecap="round"
+          />
+          <circle cx="130" cy="177" r="8" fill="#FFD76A" />
+        </svg>
+
+        {/* Floating sparkle */}
+        <span className="absolute top-2 right-0 text-3xl animate-pulse">
           ✨
         </span>
-
-        <span className="absolute bottom-2 -left-7 text-xl">
+        <span className="absolute bottom-12 -left-4 text-2xl">
           💜
         </span>
       </div>
@@ -65,6 +173,10 @@ export function PetCharacter({ mood, reaction }: PetCharacterProps) {
           "{reaction}"
         </p>
       </div>
+
+      <p className="text-xs text-purple-400 mt-3">
+        Your little work companion ♡
+      </p>
     </div>
   );
 }
