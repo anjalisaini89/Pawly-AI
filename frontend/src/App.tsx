@@ -14,7 +14,14 @@ import {
   Flame,
 } from "lucide-react";
 
-import { usePet } from "./hooks/usePet";
+const {
+  pet,
+  reaction,
+  lastAction,
+  actionVersion,
+  canPerform,
+  performAction,
+} = usePet();
 import type { PetAction } from "./types/pet";
 import { PetCharacter } from "./components/PetCharacter";
 
@@ -177,13 +184,12 @@ function App() {
               </span>
             </div>
 
-            {/* PET CHARACTER */}
-            <div className="relative z-10">
-              <PetCharacter
-                mood={pet.mood}
-                reaction={reaction}
-              />
-            </div>
+            <PetCharacter
+  mood={pet.mood}
+  reaction={reaction}
+  action={lastAction}
+  actionVersion={actionVersion}
+/>
 
             {/* FLOOR */}
             <div className="absolute bottom-0 left-0 right-0 h-5 bg-purple-200/60" />
