@@ -14,45 +14,27 @@ export function PetCharacter({
   action,
   actionVersion,
 }: PetCharacterProps) {
-  const currentMood = mood.toLowerCase();
+  const sleeping = action === "rest";
+  const excited = action === "play";
+  const eating = action === "feed";
+  const beingPetted = action === "pet";
 
-  const sleeping =
-    action === "rest" ||
-    currentMood.includes("sleep");
-
-  const getAnimation = () => {
+  const animationClass = (() => {
     switch (action) {
       case "feed":
-        return "animate-pulse";
-
+        return "pawly-feed";
       case "pet":
-        return "animate-[wiggle_0.5s_ease-in-out_2]";
-
+        return "pawly-pet";
       case "play":
-        return "animate-bounce";
-
+        return "pawly-play";
       case "rest":
-        return "animate-pulse";
-
+        return "pawly-rest";
       default:
-        return "animate-[float_3s_ease-in-out_infinite]";
+        return "pawly-idle";
     }
-  };
+  })();
 
-  const getExpression = () => {
-    if (sleeping) return "😴";
-    if (action === "feed") return "😋";
-    if (action === "pet") return "🥰";
-    if (action === "play") return "😻";
-
-    if (currentMood.includes("hungry")) return "🥺";
-    if (currentMood.includes("excited")) return "😻";
-    if (currentMood.includes("happy")) return "😸";
-
-    return "🐱";
-  };
-
-  const getEffect = () => {
+  const effect = (() => {
     switch (action) {
       case "feed":
         return "🍎";
@@ -65,19 +47,19 @@ export function PetCharacter({
       default:
         return "💜";
     }
-  };
+  })();
 
   return (
     <div className="flex flex-col items-center justify-center py-8 relative">
       <div className="relative w-64 h-64">
 
-        {/* Background glow */}
+        {/* Soft background glow */}
         <div className="absolute inset-0 rounded-full bg-purple-300/30 blur-3xl scale-75" />
 
-        {/* Mascot */}
+        {/* Animated kitten */}
         <div
           key={actionVersion}
-          className={`relative w-full h-full ${getAnimation()}`}
+          className={`relative w-full h-full ${animationClass}`}
         >
           <svg
             viewBox="0 0 260 260"
@@ -102,7 +84,6 @@ export function PetCharacter({
               stroke="#8060B5"
               strokeWidth="4"
             />
-
             <path
               d="M145 76 L175 39 Q190 20 193 35 L197 105 Z"
               fill="#B99AEF"
@@ -136,19 +117,57 @@ export function PetCharacter({
             />
 
             {/* Cheeks */}
-            <ellipse cx="82" cy="133" rx="16" ry="9" fill="#F29FBD" opacity=".7" />
-            <ellipse cx="178" cy="133" rx="16" ry="9" fill="#F29FBD" opacity=".7" />
+            <ellipse
+              cx="82"
+              cy="133"
+              rx="16"
+              ry="9"
+              fill="#F29FBD"
+              opacity=".7"
+            />
+            <ellipse
+              cx="178"
+              cy="133"
+              rx="16"
+              ry="9"
+              fill="#F29FBD"
+              opacity=".7"
+            />
 
             {/* Eyes */}
             {sleeping ? (
               <>
-                <path d="M91 110 Q101 120 111 110" fill="none" stroke="#49365E" strokeWidth="5" strokeLinecap="round" />
-                <path d="M149 110 Q159 120 169 110" fill="none" stroke="#49365E" strokeWidth="5" strokeLinecap="round" />
+                <path
+                  d="M91 110 Q101 120 111 110"
+                  fill="none"
+                  stroke="#49365E"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M149 110 Q159 120 169 110"
+                  fill="none"
+                  stroke="#49365E"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
               </>
             ) : (
               <>
-                <ellipse cx="101" cy="108" rx="8" ry="12" fill="#49365E" />
-                <ellipse cx="159" cy="108" rx="8" ry="12" fill="#49365E" />
+                <ellipse
+                  cx="101"
+                  cy="108"
+                  rx={excited ? "10" : "8"}
+                  ry={excited ? "14" : "12"}
+                  fill="#49365E"
+                />
+                <ellipse
+                  cx="159"
+                  cy="108"
+                  rx={excited ? "10" : "8"}
+                  ry={excited ? "14" : "12"}
+                  fill="#49365E"
+                />
                 <circle cx="104" cy="104" r="3" fill="white" />
                 <circle cx="162" cy="104" r="3" fill="white" />
               </>
@@ -162,19 +181,63 @@ export function PetCharacter({
 
             {/* Mouth */}
             {sleeping ? (
-              <path d="M124 137 Q130 142 136 137" fill="none" stroke="#49365E" strokeWidth="3" strokeLinecap="round" />
-            ) : action === "feed" ? (
-              <ellipse cx="130" cy="140" rx="6" ry="8" fill="#49365E" />
+              <path
+                d="M125 138 Q130 143 135 138"
+                fill="none"
+                stroke="#49365E"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+            ) : eating ? (
+              <ellipse
+                cx="130"
+                cy="140"
+                rx="7"
+                ry="9"
+                fill="#49365E"
+              />
+            ) : excited || beingPetted ? (
+              <path
+                d="M117 137 Q130 155 143 137"
+                fill="none"
+                stroke="#49365E"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
             ) : (
-              <path d="M130 131 Q124 140 117 135 M130 131 Q136 140 143 135" fill="none" stroke="#49365E" strokeWidth="3" strokeLinecap="round" />
+              <path
+                d="M130 131 Q124 140 117 135 M130 131 Q136 140 143 135"
+                fill="none"
+                stroke="#49365E"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
             )}
 
-            {/* Paws */}
-            <ellipse cx="93" cy="225" rx="20" ry="12" fill="#E8DDFB" />
-            <ellipse cx="167" cy="225" rx="20" ry="12" fill="#E8DDFB" />
-
             {/* Chest */}
-            <ellipse cx="130" cy="188" rx="35" ry="39" fill="#E8DDFB" />
+            <ellipse
+              cx="130"
+              cy="188"
+              rx="35"
+              ry="39"
+              fill="#E8DDFB"
+            />
+
+            {/* Paws */}
+            <ellipse
+              cx="93"
+              cy="225"
+              rx="20"
+              ry="12"
+              fill="#E8DDFB"
+            />
+            <ellipse
+              cx="167"
+              cy="225"
+              rx="20"
+              ry="12"
+              fill="#E8DDFB"
+            />
 
             {/* Collar */}
             <path
@@ -184,7 +247,6 @@ export function PetCharacter({
               strokeWidth="8"
               strokeLinecap="round"
             />
-
             <circle cx="130" cy="177" r="8" fill="#FFD76A" />
           </svg>
         </div>
@@ -192,9 +254,13 @@ export function PetCharacter({
         {/* Action effect */}
         <span
           key={`effect-${actionVersion}`}
-          className="absolute top-2 right-0 text-3xl animate-ping"
+          className="absolute top-2 right-0 text-3xl animate-pulse"
         >
-          {getEffect()}
+          {effect}
+        </span>
+
+        <span className="absolute bottom-12 -left-4 text-2xl">
+          💜
         </span>
       </div>
 
