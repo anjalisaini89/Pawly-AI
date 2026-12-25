@@ -70,12 +70,13 @@ export function PetCharacter({
           >
             {/* Tail */}
             <path
-              d="M185 185 C240 195 238 120 205 132"
-              fill="none"
-              stroke="#9B7AD8"
-              strokeWidth="20"
-              strokeLinecap="round"
-            />
+  className="pawly-tail"
+  d="M185 185 C240 195 238 120 205 132"
+  fill="none"
+  stroke="#9B7AD8"
+  strokeWidth="20"
+  strokeLinecap="round"
+/>
 
             {/* Ears */}
             <path
