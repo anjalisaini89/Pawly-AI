@@ -70,13 +70,13 @@ export function PetCharacter({
           >
             {/* Tail */}
             <path
-  className="pawly-tail"
-  d="M185 185 C240 195 238 120 205 132"
-  fill="none"
-  stroke="#9B7AD8"
-  strokeWidth="20"
-  strokeLinecap="round"
-/>
+              className="pawly-tail"
+              d="M185 185 C240 195 238 120 205 132"
+              fill="none"
+              stroke="#9B7AD8"
+              strokeWidth="20"
+              strokeLinecap="round"
+            />
 
             {/* Ears */}
             <path
@@ -85,6 +85,7 @@ export function PetCharacter({
               stroke="#8060B5"
               strokeWidth="4"
             />
+
             <path
               d="M145 76 L175 39 Q190 20 193 35 L197 105 Z"
               fill="#B99AEF"
@@ -93,8 +94,15 @@ export function PetCharacter({
             />
 
             {/* Inner ears */}
-            <path d="M76 82 L80 51 L100 78 Z" fill="#F3B5D0" />
-            <path d="M160 78 L182 51 L186 82 Z" fill="#F3B5D0" />
+            <path
+              d="M76 82 L80 51 L100 78 Z"
+              fill="#F3B5D0"
+            />
+
+            <path
+              d="M160 78 L182 51 L186 82 Z"
+              fill="#F3B5D0"
+            />
 
             {/* Body */}
             <ellipse
@@ -126,6 +134,7 @@ export function PetCharacter({
               fill="#F29FBD"
               opacity=".7"
             />
+
             <ellipse
               cx="178"
               cy="133"
@@ -145,6 +154,7 @@ export function PetCharacter({
                   strokeWidth="5"
                   strokeLinecap="round"
                 />
+
                 <path
                   d="M149 110 Q159 120 169 110"
                   fill="none"
@@ -154,7 +164,7 @@ export function PetCharacter({
                 />
               </>
             ) : (
-              <>
+              <g className="pawly-eyes">
                 <ellipse
                   cx="101"
                   cy="108"
@@ -162,6 +172,7 @@ export function PetCharacter({
                   ry={excited ? "14" : "12"}
                   fill="#49365E"
                 />
+
                 <ellipse
                   cx="159"
                   cy="108"
@@ -169,9 +180,21 @@ export function PetCharacter({
                   ry={excited ? "14" : "12"}
                   fill="#49365E"
                 />
-                <circle cx="104" cy="104" r="3" fill="white" />
-                <circle cx="162" cy="104" r="3" fill="white" />
-              </>
+
+                <circle
+                  cx="104"
+                  cy="104"
+                  r="3"
+                  fill="white"
+                />
+
+                <circle
+                  cx="162"
+                  cy="104"
+                  r="3"
+                  fill="white"
+                />
+              </g>
             )}
 
             {/* Nose */}
@@ -232,6 +255,7 @@ export function PetCharacter({
               ry="12"
               fill="#E8DDFB"
             />
+
             <ellipse
               cx="167"
               cy="225"
@@ -248,7 +272,13 @@ export function PetCharacter({
               strokeWidth="8"
               strokeLinecap="round"
             />
-            <circle cx="130" cy="177" r="8" fill="#FFD76A" />
+
+            <circle
+              cx="130"
+              cy="177"
+              r="8"
+              fill="#FFD76A"
+            />
           </svg>
         </div>
 
@@ -260,17 +290,23 @@ export function PetCharacter({
           {effect}
         </span>
 
-        <span className="absolute bottom-12 -left-4 text-2xl">
+        {/* Decorative heart */}
+        <span className="absolute bottom-12 -left-4 text-2xl pawly-sparkle">
           💜
         </span>
       </div>
 
-      <h3 className="text-2xl font-black mt-2">Pawly</h3>
+      {/* Pet name */}
+      <h3 className="text-2xl font-black mt-2">
+        Pawly
+      </h3>
 
+      {/* Current mood */}
       <p className="text-purple-500 text-sm mt-1">
         {mood}
       </p>
 
+      {/* Reaction message */}
       <div className="bg-white/80 rounded-2xl px-5 py-3 mt-5 shadow-sm">
         <p className="text-sm font-semibold text-purple-700">
           "{reaction}"
