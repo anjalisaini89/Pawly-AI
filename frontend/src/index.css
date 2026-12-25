@@ -1,3 +1,4 @@
+@import "tailwindcss";
 /* Pawly idle animation */
 @keyframes pawly-float {
   0%, 100% {
