@@ -1,6 +1,6 @@
 
-import { useEffect, useState } from "react";
-import type { PetState, PetAction } from "../types/pet";
+import { useCallback, useEffect, useState } from "react";
+import type { PetAction, PetState } from "../types/pet";
 
 const STORAGE_KEY = "pawly-pet-state";
 
@@ -25,167 +25,124 @@ function loadPet(): PetState {
 
     if (!saved) return initialPet;
 
-    const parsed = JSON.parse(saved) as PetState;
-
-    if (
-      typeof parsed.name !== "string" ||
-      !["cat", "dog", "rabbit"].includes(parsed.species) ||
-      !Number.isInteger(parsed.level) ||
-      parsed.level < 1
-    ) {
-      return initialPet;
-    }
+    const parsed = JSON.parse(saved);
 
     return {
       ...initialPet,
       ...parsed,
-      hunger: clamp(Number(parsed.hunger)),
-      happiness: clamp(Number(parsed.happiness)),
-      energy: clamp(Number(parsed.energy)),
-      friendship: clamp(Number(parsed.friendship)),
-      experience: clamp(Number(parsed.experience)),
+      hunger: clamp(Number(parsed.hunger) || 0),
+      happiness: clamp(Number(parsed.happiness) || 0),
+      energy: clamp(Number(parsed.energy) || 0),
+      friendship: clamp(Number(parsed.friendship) || 0),
+      level: Math.max(1, Number(parsed.level) || 1),
+      experience: clamp(Number(parsed.experience) || 0),
     };
   } catch {
     return initialPet;
   }
 }
 
-const actionEffects: Record<PetAction, Partial<PetState>> = {
-  feed: {
-    hunger: -25,
-    happiness: 5,
-    experience: 5,
-    mood: "That was delicious!",
-  },
-
-  pet: {
-    happiness: 10,
-    friendship: 10,
-    experience: 5,
-    mood: "Feeling loved!",
-  },
-
-  play: {
-    happiness: 15,
-    energy: -20,
-    friendship: 8,
-    experience: 10,
-    mood: "That was so much fun!",
-  },
-
-  rest: {
-    energy: 25,
-    mood: "A little nap sounds perfect...",
-  },
-};
-
-const reactions: Record<PetAction, string> = {
-  feed: "Mmm! My favourite snack! 🍎",
-  pet: "Purrrrr... I love you! ❤️",
-  play: "Catch me if you can! 🎾",
-  rest: "Wake me up when it's snack time... 😴",
-};
-
 export function usePet() {
   const [pet, setPet] = useState<PetState>(loadPet);
-
-  const [reaction, setReaction] = useState(
-    "Purr... you're finally here! 🐾"
-  );
-
-  // Track the most recent interaction.
-  const [lastAction, setLastAction] =
-    useState<PetAction | null>(null);
-
-  // Increment to retrigger animations on repeated actions.
+  const [reaction, setReaction] = useState("Meow! Let's have a lovely day!");
+  const [lastAction, setLastAction] = useState<PetAction | null>(null);
   const [actionVersion, setActionVersion] = useState(0);
 
-  // Persist pet state.
+  // Automatically update Pawly's needs every minute.
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setPet((current) => {
+        const next = {
+          ...current,
+          hunger: clamp(current.hunger + 2),
+          energy: clamp(current.energy - 1),
+          happiness: clamp(current.happiness - 1),
+        };
+
+        if (next.hunger >= 75) {
+          next.mood = "I'm getting hungry... 🍎";
+        } else if (next.energy <= 20) {
+          next.mood = "I could really use a nap... 😴";
+        } else if (next.happiness <= 25) {
+          next.mood = "I miss spending time with you... 💜";
+        } else {
+          next.mood = "I'm doing well! ✨";
+        }
+
+        return next;
+      });
+    }, 60_000);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
+  // Save pet state whenever it changes.
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pet));
   }, [pet]);
 
-  // Check whether an action is available.
-  const canPerform = (action: PetAction): boolean => {
-    switch (action) {
-      case "feed":
-        return pet.hunger > 0;
+  const canPerform = useCallback(
+    (action: PetAction) => {
+      if (action === "feed") return pet.hunger > 0;
+      if (action === "play") return pet.energy > 0;
+      if (action === "rest") return pet.energy < 100;
+      return true;
+    },
+    [pet]
+  );
 
-      case "play":
-        return pet.energy > 0;
+  const performAction = useCallback(
+    (action: PetAction) => {
+      if (!canPerform(action)) return;
 
-      case "rest":
-        return pet.energy < 100;
+      setLastAction(action);
+      setActionVersion((version) => version + 1);
 
-      case "pet":
-        return true;
+      setPet((current) => {
+        const updated = { ...current };
 
-      default:
-        return false;
-    }
-  };
+        if (action === "feed") {
+          updated.hunger = clamp(current.hunger - 25);
+          updated.happiness = clamp(current.happiness + 5);
+          updated.experience += 5;
+          setReaction("Mmm! My favourite snack! 🍎");
+          updated.mood = "That was delicious!";
+        }
 
-  // Perform pet interaction.
-  const performAction = (action: PetAction) => {
-    if (!canPerform(action)) return;
+        if (action === "pet") {
+          updated.happiness = clamp(current.happiness + 10);
+          updated.friendship = clamp(current.friendship + 10);
+          updated.experience += 5;
+          setReaction("Purrrrr... I love you! ❤️");
+          updated.mood = "Feeling loved!";
+        }
 
-    const effects = actionEffects[action];
+        if (action === "play") {
+          updated.happiness = clamp(current.happiness + 15);
+          updated.energy = clamp(current.energy - 20);
+          updated.friendship = clamp(current.friendship + 8);
+          updated.experience += 10;
+          setReaction("Catch me if you can! 🎾");
+          updated.mood = "That was so much fun!";
+        }
 
-    // Trigger character animation.
-    setLastAction(action);
-    setActionVersion((version) => version + 1);
+        if (action === "rest") {
+          updated.energy = clamp(current.energy + 25);
+          setReaction("Wake me up when it's snack time... 😴");
+          updated.mood = "A little nap sounds perfect...";
+        }
 
-    // Update pet statistics.
-    setPet((previous) => {
-      const next = { ...previous };
+        if (updated.experience >= 100) {
+          updated.experience -= 100;
+          updated.level += 1;
+          setReaction("I LEVELLED UP! Yay! 🎉");
+        }
 
-      if (effects.hunger !== undefined) {
-        next.hunger = clamp(
-          previous.hunger + effects.hunger
-        );
-      }
-
-      if (effects.happiness !== undefined) {
-        next.happiness = clamp(
-          previous.happiness + effects.happiness
-        );
-      }
-
-      if (effects.energy !== undefined) {
-        next.energy = clamp(
-          previous.energy + effects.energy
-        );
-      }
-
-      if (effects.friendship !== undefined) {
-        next.friendship = clamp(
-          previous.friendship + effects.friendship
-        );
-      }
-
-      if (effects.mood !== undefined) {
-        next.mood = effects.mood;
-      }
-
-      // XP and level progression.
-      const xp =
-        previous.experience + (effects.experience ?? 0);
-
-      if (xp >= 100) {
-        next.level =
-          previous.level + Math.floor(xp / 100);
-
-        next.experience = xp % 100;
-      } else {
-        next.experience = xp;
-      }
-
-      return next;
-    });
-
-    // Update character dialogue.
-    setReaction(reactions[action]);
-  };
+        return updated;
+      });
+    },
+    [canPerform]
+  );
 
   return {
     pet,
