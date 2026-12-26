@@ -13,7 +13,7 @@ const initialPet: PetState = {
   friendship: 45,
   level: 1,
   experience: 20,
-  mood: "Ready to spend time with you!",
+  mood: "happy",
 };
 
 const clamp = (value: number) =>
@@ -44,7 +44,9 @@ function loadPet(): PetState {
 
 export function usePet() {
   const [pet, setPet] = useState<PetState>(loadPet);
-  const [reaction, setReaction] = useState("Meow! Let's have a lovely day!");
+  const [reaction, setReaction] = useState(
+    "Meow! Let's have a lovely day!"
+  );
   const [lastAction, setLastAction] = useState<PetAction | null>(null);
   const [actionVersion, setActionVersion] = useState(0);
 
@@ -59,14 +61,15 @@ export function usePet() {
           happiness: clamp(current.happiness - 1),
         };
 
+        // Determine Pawly's mood from current needs.
         if (next.hunger >= 75) {
-          next.mood = "I'm getting hungry... 🍎";
+          next.mood = "hungry";
         } else if (next.energy <= 20) {
-          next.mood = "I could really use a nap... 😴";
+          next.mood = "sleepy";
         } else if (next.happiness <= 25) {
-          next.mood = "I miss spending time with you... 💜";
+          next.mood = "sad";
         } else {
-          next.mood = "I'm doing well! ✨";
+          next.mood = "happy";
         }
 
         return next;
@@ -86,6 +89,7 @@ export function usePet() {
       if (action === "feed") return pet.hunger > 0;
       if (action === "play") return pet.energy > 0;
       if (action === "rest") return pet.energy < 100;
+
       return true;
     },
     [pet]
@@ -105,16 +109,18 @@ export function usePet() {
           updated.hunger = clamp(current.hunger - 25);
           updated.happiness = clamp(current.happiness + 5);
           updated.experience += 5;
+
           setReaction("Mmm! My favourite snack! 🍎");
-          updated.mood = "That was delicious!";
+          updated.mood = "happy";
         }
 
         if (action === "pet") {
           updated.happiness = clamp(current.happiness + 10);
           updated.friendship = clamp(current.friendship + 10);
           updated.experience += 5;
+
           setReaction("Purrrrr... I love you! ❤️");
-          updated.mood = "Feeling loved!";
+          updated.mood = "excited";
         }
 
         if (action === "play") {
@@ -122,16 +128,19 @@ export function usePet() {
           updated.energy = clamp(current.energy - 20);
           updated.friendship = clamp(current.friendship + 8);
           updated.experience += 10;
+
           setReaction("Catch me if you can! 🎾");
-          updated.mood = "That was so much fun!";
+          updated.mood = "excited";
         }
 
         if (action === "rest") {
           updated.energy = clamp(current.energy + 25);
+
           setReaction("Wake me up when it's snack time... 😴");
-          updated.mood = "A little nap sounds perfect...";
+          updated.mood = "sleepy";
         }
 
+        // Level up when experience reaches 100.
         if (updated.experience >= 100) {
           updated.experience -= 100;
           updated.level += 1;
