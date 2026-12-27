@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { PetAction, PetState } from "../types/pet";
 
 const STORAGE_KEY = "pawly-pet-state";
+const LAST_VISIT_KEY = "pawly-last-visit";
 
 const initialPet: PetState = {
   name: "Pawly",
@@ -42,6 +43,29 @@ function loadPet(): PetState {
   }
 }
 
+function updateMood(pet: PetState): PetState {
+  let mood = "happy";
+
+  if (pet.hunger >= 75) {
+    mood = "hungry";
+  } else if (pet.energy <= 20) {
+    mood = "sleepy";
+  } else if (pet.happiness <= 25) {
+    mood = "sad";
+  }
+
+  return { ...pet, mood };
+}
+
+function applyDecay(pet: PetState, minutes: number): PetState {
+  return updateMood({
+    ...pet,
+    hunger: clamp(pet.hunger + minutes * 2),
+    energy: clamp(pet.energy - minutes),
+    happiness: clamp(pet.happiness - minutes),
+  });
+}
+
 export function usePet() {
   const [pet, setPet] = useState<PetState>(loadPet);
   const [reaction, setReaction] = useState(
@@ -50,30 +74,36 @@ export function usePet() {
   const [lastAction, setLastAction] = useState<PetAction | null>(null);
   const [actionVersion, setActionVersion] = useState(0);
 
+  // Apply offline progression when Pawly is opened.
+  useEffect(() => {
+    const now = Date.now();
+    const lastVisit = Number(
+      localStorage.getItem(LAST_VISIT_KEY)
+    );
+
+    if (lastVisit > 0 && now > lastVisit) {
+      const elapsedMinutes = Math.floor(
+        (now - lastVisit) / 60_000
+      );
+
+      const minutesAway = Math.min(elapsedMinutes, 1440);
+
+      if (minutesAway > 0) {
+        setPet((current) => applyDecay(current, minutesAway));
+      }
+    }
+
+    localStorage.setItem(LAST_VISIT_KEY, String(now));
+  }, []);
+
   // Automatically update Pawly's needs every minute.
   useEffect(() => {
     const interval = window.setInterval(() => {
-      setPet((current) => {
-        const next = {
-          ...current,
-          hunger: clamp(current.hunger + 2),
-          energy: clamp(current.energy - 1),
-          happiness: clamp(current.happiness - 1),
-        };
-
-        // Determine Pawly's mood from current needs.
-        if (next.hunger >= 75) {
-          next.mood = "hungry";
-        } else if (next.energy <= 20) {
-          next.mood = "sleepy";
-        } else if (next.happiness <= 25) {
-          next.mood = "sad";
-        } else {
-          next.mood = "happy";
-        }
-
-        return next;
-      });
+      setPet((current) => applyDecay(current, 1));
+      localStorage.setItem(
+        LAST_VISIT_KEY,
+        String(Date.now())
+      );
     }, 60_000);
 
     return () => window.clearInterval(interval);
@@ -83,6 +113,22 @@ export function usePet() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pet));
   }, [pet]);
+
+  // Record the latest visit when the tab is closed or hidden.
+  useEffect(() => {
+    const updateLastVisit = () => {
+      localStorage.setItem(
+        LAST_VISIT_KEY,
+        String(Date.now())
+      );
+    };
+
+    window.addEventListener("pagehide", updateLastVisit);
+
+    return () => {
+      window.removeEventListener("pagehide", updateLastVisit);
+    };
+  }, []);
 
   const canPerform = useCallback(
     (action: PetAction) => {
@@ -111,7 +157,6 @@ export function usePet() {
           updated.experience += 5;
 
           setReaction("Mmm! My favourite snack! 🍎");
-          updated.mood = "happy";
         }
 
         if (action === "pet") {
@@ -120,7 +165,6 @@ export function usePet() {
           updated.experience += 5;
 
           setReaction("Purrrrr... I love you! ❤️");
-          updated.mood = "excited";
         }
 
         if (action === "play") {
@@ -130,24 +174,22 @@ export function usePet() {
           updated.experience += 10;
 
           setReaction("Catch me if you can! 🎾");
-          updated.mood = "excited";
         }
 
         if (action === "rest") {
           updated.energy = clamp(current.energy + 25);
 
           setReaction("Wake me up when it's snack time... 😴");
-          updated.mood = "sleepy";
         }
 
-        // Level up when experience reaches 100.
+        // Handle level progression.
         if (updated.experience >= 100) {
           updated.experience -= 100;
           updated.level += 1;
           setReaction("I LEVELLED UP! Yay! 🎉");
         }
 
-        return updated;
+        return updateMood(updated);
       });
     },
     [canPerform]
