@@ -1,5 +1,5 @@
 
-import type { PetAction } from "../types/pet";
+import type { PetAction, PetMood } from "../types/pet";
 
 interface PetCharacterProps {
   mood: string;
@@ -14,308 +14,265 @@ export function PetCharacter({
   action,
   actionVersion,
 }: PetCharacterProps) {
-  const sleeping = action === "rest";
-  const excited = action === "play";
+  const sleeping = mood === "sleepy" || action === "rest";
+  const hungry = mood === "hungry";
+  const sad = mood === "sad";
+  const excited = mood === "excited" || action === "play";
   const eating = action === "feed";
   const beingPetted = action === "pet";
 
-  const animationClass = (() => {
-    switch (action) {
-      case "feed":
-        return "pawly-feed";
-      case "pet":
-        return "pawly-pet";
-      case "play":
-        return "pawly-play";
-      case "rest":
-        return "pawly-rest";
-      default:
-        return "pawly-idle";
-    }
-  })();
+  const animationClass =
+    action === "feed"
+      ? "pawly-feed"
+      : action === "pet"
+        ? "pawly-pet"
+        : action === "play"
+          ? "pawly-play"
+          : action === "rest"
+            ? "pawly-rest"
+            : "pawly-idle";
 
-  const effect = (() => {
-    switch (action) {
-      case "feed":
-        return "🍎";
-      case "pet":
-        return "💗";
-      case "play":
-        return "✨";
-      case "rest":
-        return "💤";
-      default:
-        return "💜";
-    }
-  })();
+  const moodLabel: Record<string, string> = {
+    happy: "Happy",
+    hungry: "Hungry",
+    sleepy: "Sleepy",
+    sad: "Feeling lonely",
+    excited: "Excited",
+    content: "Content",
+  };
 
   return (
-    <div className="flex flex-col items-center justify-center py-8 relative">
-      <div className="relative w-64 h-64">
-
-        {/* Soft background glow */}
-        <div className="absolute inset-0 rounded-full bg-purple-300/30 blur-3xl scale-75" />
-
-        {/* Animated kitten */}
-        <div
-          key={actionVersion}
-          className={`relative w-full h-full ${animationClass}`}
+    <div className="flex flex-col items-center gap-4">
+      <div
+        key={actionVersion}
+        className={`relative ${animationClass}`}
+      >
+        <svg
+          viewBox="0 0 300 300"
+          className="h-64 w-64 overflow-visible"
+          xmlns="http://www.w3.org/2000/svg"
         >
-          <svg
-            viewBox="0 0 260 260"
-            className="w-full h-full drop-shadow-xl"
-            xmlns="http://www.w3.org/2000/svg"
-            role="img"
-            aria-label="Pawly, a cute lavender kitten"
-          >
-            {/* Tail */}
-            <path
-              className="pawly-tail"
-              d="M185 185 C240 195 238 120 205 132"
-              fill="none"
-              stroke="#9B7AD8"
-              strokeWidth="20"
-              strokeLinecap="round"
-            />
+          {/* Tail */}
+          <path
+            className="pawly-tail"
+            d="M205 215 Q270 220 255 165 Q248 140 270 145"
+            fill="none"
+            stroke="#A78BFA"
+            strokeWidth="19"
+            strokeLinecap="round"
+          />
 
-            {/* Ears */}
-            <path
-              d="M65 105 L70 35 Q73 20 87 39 L116 76 Z"
-              fill="#B99AEF"
-              stroke="#8060B5"
-              strokeWidth="4"
-            />
+          {/* Ears */}
+          <path
+            d="M72 112 L65 35 Q65 20 82 37 L125 78 Z"
+            fill="#C4B5FD"
+          />
+          <path
+            d="M228 112 L235 35 Q235 20 218 37 L175 78 Z"
+            fill="#C4B5FD"
+          />
 
-            <path
-              d="M145 76 L175 39 Q190 20 193 35 L197 105 Z"
-              fill="#B99AEF"
-              stroke="#8060B5"
-              strokeWidth="4"
-            />
+          <path
+            d="M79 91 L76 52 L105 82 Z"
+            fill="#F9A8D4"
+          />
+          <path
+            d="M221 91 L224 52 L195 82 Z"
+            fill="#F9A8D4"
+          />
 
-            {/* Inner ears */}
-            <path
-              d="M76 82 L80 51 L100 78 Z"
-              fill="#F3B5D0"
-            />
+          {/* Body */}
+          <ellipse
+            cx="150"
+            cy="205"
+            rx="83"
+            ry="72"
+            fill="#C4B5FD"
+          />
 
-            <path
-              d="M160 78 L182 51 L186 82 Z"
-              fill="#F3B5D0"
-            />
+          {/* Face */}
+          <ellipse
+            cx="150"
+            cy="130"
+            rx="91"
+            ry="78"
+            fill="#DDD6FE"
+          />
 
-            {/* Body */}
-            <ellipse
-              cx="130"
-              cy="190"
-              rx="77"
-              ry="59"
-              fill="#B99AEF"
-              stroke="#8060B5"
-              strokeWidth="4"
-            />
+          {/* Cheeks */}
+          <ellipse
+            cx="91"
+            cy="151"
+            rx="17"
+            ry="9"
+            fill="#F9A8D4"
+            opacity={sad ? "0.2" : "0.65"}
+          />
+          <ellipse
+            cx="209"
+            cy="151"
+            rx="17"
+            ry="9"
+            fill="#F9A8D4"
+            opacity={sad ? "0.2" : "0.65"}
+          />
 
-            {/* Face */}
-            <circle
-              cx="130"
-              cy="115"
-              r="77"
-              fill="#CBB5F5"
-              stroke="#8060B5"
-              strokeWidth="4"
-            />
-
-            {/* Cheeks */}
-            <ellipse
-              cx="82"
-              cy="133"
-              rx="16"
-              ry="9"
-              fill="#F29FBD"
-              opacity=".7"
-            />
-
-            <ellipse
-              cx="178"
-              cy="133"
-              rx="16"
-              ry="9"
-              fill="#F29FBD"
-              opacity=".7"
-            />
-
-            {/* Eyes */}
+          {/* Eyes */}
+          <g className="pawly-eyes">
             {sleeping ? (
               <>
                 <path
-                  d="M91 110 Q101 120 111 110"
+                  d="M105 124 Q120 136 135 124"
                   fill="none"
-                  stroke="#49365E"
+                  stroke="#5B477E"
                   strokeWidth="5"
                   strokeLinecap="round"
                 />
-
                 <path
-                  d="M149 110 Q159 120 169 110"
+                  d="M165 124 Q180 136 195 124"
                   fill="none"
-                  stroke="#49365E"
+                  stroke="#5B477E"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+              </>
+            ) : sad ? (
+              <>
+                <path
+                  d="M105 130 Q120 114 135 130"
+                  fill="none"
+                  stroke="#5B477E"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M165 130 Q180 114 195 130"
+                  fill="none"
+                  stroke="#5B477E"
                   strokeWidth="5"
                   strokeLinecap="round"
                 />
               </>
             ) : (
-              <g className="pawly-eyes">
+              <>
                 <ellipse
-                  cx="101"
-                  cy="108"
-                  rx={excited ? "10" : "8"}
-                  ry={excited ? "14" : "12"}
-                  fill="#49365E"
+                  cx="120"
+                  cy="125"
+                  rx="8"
+                  ry={excited ? "13" : "10"}
+                  fill="#5B477E"
                 />
-
                 <ellipse
-                  cx="159"
-                  cy="108"
-                  rx={excited ? "10" : "8"}
-                  ry={excited ? "14" : "12"}
-                  fill="#49365E"
+                  cx="180"
+                  cy="125"
+                  rx="8"
+                  ry={excited ? "13" : "10"}
+                  fill="#5B477E"
                 />
-
-                <circle
-                  cx="104"
-                  cy="104"
-                  r="3"
-                  fill="white"
-                />
-
-                <circle
-                  cx="162"
-                  cy="104"
-                  r="3"
-                  fill="white"
-                />
-              </g>
+                <circle cx="123" cy="121" r="3" fill="white" />
+                <circle cx="183" cy="121" r="3" fill="white" />
+              </>
             )}
+          </g>
 
-            {/* Nose */}
+          {/* Nose */}
+          <path
+            d="M144 145 Q150 139 156 145 Q150 154 144 145"
+            fill="#EC4899"
+          />
+
+          {/* Mouth */}
+          {sad ? (
             <path
-              d="M124 124 Q130 118 136 124 Q130 133 124 124"
-              fill="#E98BAF"
-            />
-
-            {/* Mouth */}
-            {sleeping ? (
-              <path
-                d="M125 138 Q130 143 135 138"
-                fill="none"
-                stroke="#49365E"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            ) : eating ? (
-              <ellipse
-                cx="130"
-                cy="140"
-                rx="7"
-                ry="9"
-                fill="#49365E"
-              />
-            ) : excited || beingPetted ? (
-              <path
-                d="M117 137 Q130 155 143 137"
-                fill="none"
-                stroke="#49365E"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            ) : (
-              <path
-                d="M130 131 Q124 140 117 135 M130 131 Q136 140 143 135"
-                fill="none"
-                stroke="#49365E"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            )}
-
-            {/* Chest */}
-            <ellipse
-              cx="130"
-              cy="188"
-              rx="35"
-              ry="39"
-              fill="#E8DDFB"
-            />
-
-            {/* Paws */}
-            <ellipse
-              cx="93"
-              cy="225"
-              rx="20"
-              ry="12"
-              fill="#E8DDFB"
-            />
-
-            <ellipse
-              cx="167"
-              cy="225"
-              rx="20"
-              ry="12"
-              fill="#E8DDFB"
-            />
-
-            {/* Collar */}
-            <path
-              d="M95 165 Q130 185 165 165"
+              d="M133 169 Q150 155 167 169"
               fill="none"
-              stroke="#F08CB8"
-              strokeWidth="8"
+              stroke="#5B477E"
+              strokeWidth="3"
               strokeLinecap="round"
             />
-
-            <circle
-              cx="130"
-              cy="177"
-              r="8"
-              fill="#FFD76A"
+          ) : (
+            <path
+              d="M133 160 Q141 171 150 160 Q159 171 167 160"
+              fill="none"
+              stroke="#5B477E"
+              strokeWidth="3"
+              strokeLinecap="round"
             />
-          </svg>
-        </div>
+          )}
 
-        {/* Action effect */}
-        <span
-          key={`effect-${actionVersion}`}
-          className="absolute top-2 right-0 text-3xl animate-pulse"
-        >
-          {effect}
-        </span>
+          {/* Hungry indicator */}
+          {hungry && (
+            <text x="213" y="65" fontSize="27">
+              🍎
+            </text>
+          )}
 
-        {/* Decorative heart */}
-        <span className="absolute bottom-12 -left-4 text-2xl pawly-sparkle">
-          💜
-        </span>
+          {/* Sleep indicator */}
+          {sleeping && (
+            <text x="215" y="65" fontSize="27">
+              Z
+            </text>
+          )}
+
+          {/* Excited hearts */}
+          {(excited || beingPetted) && (
+            <>
+              <text x="40" y="80" fontSize="22" className="pawly-sparkle">
+                ♥
+              </text>
+              <text x="230" y="105" fontSize="17" className="pawly-sparkle">
+                ♥
+              </text>
+            </>
+          )}
+
+          {/* Food reaction */}
+          {eating && (
+            <text x="210" y="65" fontSize="24">
+              ✨
+            </text>
+          )}
+
+          {/* Chest */}
+          <ellipse
+            cx="150"
+            cy="218"
+            rx="38"
+            ry="43"
+            fill="#EDE9FE"
+          />
+
+          {/* Paws */}
+          <ellipse cx="105" cy="260" rx="25" ry="13" fill="#A78BFA" />
+          <ellipse cx="195" cy="260" rx="25" ry="13" fill="#A78BFA" />
+
+          {/* Collar */}
+          <path
+            d="M112 192 Q150 210 188 192"
+            fill="none"
+            stroke="#F472B6"
+            strokeWidth="9"
+            strokeLinecap="round"
+          />
+
+          <circle cx="150" cy="205" r="8" fill="#FDE68A" />
+        </svg>
       </div>
 
-      {/* Pet name */}
-      <h3 className="text-2xl font-black mt-2">
-        Pawly
-      </h3>
+      {/* Mood and reaction */}
+      <div className="text-center">
+        <p className="text-lg font-bold text-purple-900">
+          Pawly
+        </p>
 
-      {/* Current mood */}
-      <p className="text-purple-500 text-sm mt-1">
-        {mood}
-      </p>
+        <p className="text-sm font-medium text-purple-500">
+          {moodLabel[mood] ?? "Feeling good"}
+        </p>
 
-      {/* Reaction message */}
-      <div className="bg-white/80 rounded-2xl px-5 py-3 mt-5 shadow-sm">
-        <p className="text-sm font-semibold text-purple-700">
-          "{reaction}"
+        <p className="mt-2 text-sm text-purple-700">
+          {reaction}
         </p>
       </div>
-
-      <p className="text-xs text-purple-400 mt-3">
-        Your little work companion ♡
-      </p>
     </div>
   );
 }
