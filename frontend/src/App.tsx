@@ -12,6 +12,8 @@ import {
   Sparkles,
   Star,
   Flame,
+  Sun,
+  Coffee,
 } from "lucide-react";
 
 import { usePet } from "./hooks/usePet";
@@ -26,6 +28,7 @@ function App() {
     actionVersion,
     canPerform,
     performAction,
+    wakeUp,
   } = usePet();
 
   const stats = [
@@ -86,6 +89,9 @@ function App() {
       color: "bg-indigo-100 text-indigo-600",
     },
   ];
+
+  const energyLow = pet.energy <= 25 && !pet.isSleeping;
+  const hungerHigh = pet.hunger >= 75;
 
   return (
     <main className="min-h-screen bg-[#f7f3ff] text-[#302744] p-4 md:p-8">
@@ -163,10 +169,7 @@ function App() {
             <div className="flex justify-between items-start relative z-10">
               <div>
                 <span className="bg-white/70 text-purple-600 text-xs font-bold px-4 py-2 rounded-full">
-                  <Flame
-                    size={12}
-                    className="inline mr-1"
-                  />
+                  <Flame size={12} className="inline mr-1" />
                   LEVEL {pet.level}
                 </span>
 
@@ -180,7 +183,7 @@ function App() {
               </div>
 
               <span className="bg-white/60 rounded-full px-3 py-2 text-sm">
-                ☀️ Cozy day
+                {pet.isSleeping ? "🌙 Dreamy night" : "☀️ Cozy day"}
               </span>
             </div>
 
@@ -193,6 +196,16 @@ function App() {
                 actionVersion={actionVersion}
               />
             </div>
+
+            {/* SLEEPING STATUS */}
+            {pet.isSleeping && (
+              <div className="relative z-20 flex justify-center mt-2">
+                <span className="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full text-sm font-bold">
+                  <Moon size={15} className="inline mr-2" />
+                  Pawly is sleeping...
+                </span>
+              </div>
+            )}
 
             {/* FLOOR */}
             <div className="absolute bottom-0 left-0 right-0 h-5 bg-purple-200/60" />
@@ -220,11 +233,7 @@ function App() {
                   <div key={stat.label}>
                     <div className="flex justify-between mb-2">
                       <span className="flex gap-2 items-center text-sm font-semibold">
-                        <Icon
-                          size={17}
-                          className="text-purple-500"
-                        />
-
+                        <Icon size={17} className="text-purple-500" />
                         {stat.label}
                       </span>
 
@@ -243,9 +252,7 @@ function App() {
                     >
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${stat.color}`}
-                        style={{
-                          width: `${stat.value}%`,
-                        }}
+                        style={{ width: `${stat.value}%` }}
                       />
                     </div>
                   </div>
@@ -257,10 +264,7 @@ function App() {
             <div className="mt-9 bg-purple-50 rounded-2xl p-4">
               <div className="flex justify-between text-sm font-bold mb-2">
                 <span>⭐ Experience</span>
-
-                <span>
-                  {pet.experience}/100 XP
-                </span>
+                <span>{pet.experience}/100 XP</span>
               </div>
 
               <div
@@ -273,9 +277,7 @@ function App() {
               >
                 <div
                   className="h-full bg-purple-500 rounded-full transition-all duration-500"
-                  style={{
-                    width: `${pet.experience}%`,
-                  }}
+                  style={{ width: `${pet.experience}%` }}
                 />
               </div>
 
@@ -285,6 +287,27 @@ function App() {
             </div>
           </section>
         </div>
+
+        {/* PET SUGGESTIONS */}
+        {(energyLow || hungerHigh) && !pet.isSleeping && (
+          <section className="mt-6 bg-amber-50 border border-amber-100 rounded-2xl p-4 flex items-center gap-3">
+            <Coffee className="text-amber-600 shrink-0" size={22} />
+
+            <div>
+              <p className="font-bold text-amber-900 text-sm">
+                Pawly needs a little attention!
+              </p>
+
+              <p className="text-amber-700 text-sm mt-1">
+                {energyLow && hungerHigh
+                  ? "Pawly is hungry and tired. A snack and some rest would help!"
+                  : energyLow
+                    ? "Pawly is getting tired. Maybe it's time for a nap?"
+                    : "Pawly is getting hungry. A little snack would make its day!"}
+              </p>
+            </div>
+          </section>
+        )}
 
         {/* PET ACTIONS */}
         <section className="mt-6 bg-white rounded-[2rem] p-6 shadow-sm">
@@ -298,27 +321,43 @@ function App() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {actions.map((action) => {
-              const Icon = action.icon;
-              const available = canPerform(action.id);
+          {pet.isSleeping ? (
+            <div className="flex flex-col items-center gap-4 py-4">
+              <p className="text-indigo-500 font-medium text-sm">
+                Pawly is dreaming. Let your little friend rest!
+              </p>
 
-              return (
-                <button
-                  key={action.id}
-                  onClick={() => performAction(action.id)}
-                  disabled={!available}
-                  className={`${action.color} rounded-2xl p-5 flex flex-col items-center gap-3 hover:scale-[1.03] active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100`}
-                >
-                  <Icon size={26} />
+              <button
+                onClick={wakeUp}
+                className="flex items-center gap-2 bg-amber-300 text-purple-950 rounded-2xl px-8 py-4 font-bold hover:bg-amber-200 active:scale-95 transition"
+              >
+                <Sun size={21} />
+                Wake Up Pawly
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {actions.map((action) => {
+                const Icon = action.icon;
+                const available = canPerform(action.id);
 
-                  <span className="font-bold">
-                    {action.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                return (
+                  <button
+                    key={action.id}
+                    onClick={() => performAction(action.id)}
+                    disabled={!available}
+                    className={`${action.color} rounded-2xl p-5 flex flex-col items-center gap-3 hover:scale-[1.03] active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100`}
+                  >
+                    <Icon size={26} />
+
+                    <span className="font-bold">
+                      {action.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         {/* FOOTER */}
