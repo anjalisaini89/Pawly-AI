@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
-import type { PetAction, PetState } from "../types/pet";
+import type { PetAction, PetMood, PetState } from "../types/pet";
 
 const STORAGE_KEY = "pawly-pet-state";
 const LAST_VISIT_KEY = "pawly-last-visit";
@@ -15,6 +15,7 @@ const initialPet: PetState = {
   level: 1,
   experience: 20,
   mood: "happy",
+  isSleeping: false,
 };
 
 const clamp = (value: number) =>
@@ -37,46 +38,62 @@ function loadPet(): PetState {
       friendship: clamp(Number(parsed.friendship) || 0),
       level: Math.max(1, Number(parsed.level) || 1),
       experience: clamp(Number(parsed.experience) || 0),
+      isSleeping: Boolean(parsed.isSleeping),
     };
   } catch {
     return initialPet;
   }
 }
 
-function updateMood(pet: PetState): PetState {
-  let mood = "happy";
+// Determine mood from Pawly's needs.
+function getMood(pet: PetState): PetMood {
+  if (pet.isSleeping) return "sleepy";
+  if (pet.hunger >= 75) return "hungry";
+  if (pet.energy <= 20) return "sleepy";
+  if (pet.happiness <= 25) return "sad";
 
-  if (pet.hunger >= 75) {
-    mood = "hungry";
-  } else if (pet.energy <= 20) {
-    mood = "sleepy";
-  } else if (pet.happiness <= 25) {
-    mood = "sad";
-  }
-
-  return { ...pet, mood };
+  return "happy";
 }
 
-function applyDecay(pet: PetState, minutes: number): PetState {
-  return updateMood({
-    ...pet,
-    hunger: clamp(pet.hunger + minutes * 2),
-    energy: clamp(pet.energy - minutes),
-    happiness: clamp(pet.happiness - minutes),
-  });
+// Apply needs progression over elapsed minutes.
+function applyTimeProgression(
+  current: PetState,
+  minutes: number
+): PetState {
+  const next = { ...current };
+
+  if (next.isSleeping) {
+    // Sleeping: recover energy and slowly become hungry.
+    next.energy = clamp(next.energy + minutes * 3);
+    next.hunger = clamp(next.hunger + minutes);
+  } else {
+    // Awake: normal needs decay.
+    next.hunger = clamp(next.hunger + minutes * 2);
+    next.energy = clamp(next.energy - minutes);
+    next.happiness = clamp(next.happiness - minutes);
+  }
+
+  next.mood = getMood(next);
+
+  return next;
 }
 
 export function usePet() {
   const [pet, setPet] = useState<PetState>(loadPet);
+
   const [reaction, setReaction] = useState(
     "Meow! Let's have a lovely day!"
   );
-  const [lastAction, setLastAction] = useState<PetAction | null>(null);
+
+  const [lastAction, setLastAction] =
+    useState<PetAction | null>(null);
+
   const [actionVersion, setActionVersion] = useState(0);
 
   // Apply offline progression when Pawly is opened.
   useEffect(() => {
     const now = Date.now();
+
     const lastVisit = Number(
       localStorage.getItem(LAST_VISIT_KEY)
     );
@@ -89,17 +106,22 @@ export function usePet() {
       const minutesAway = Math.min(elapsedMinutes, 1440);
 
       if (minutesAway > 0) {
-        setPet((current) => applyDecay(current, minutesAway));
+        setPet((current) =>
+          applyTimeProgression(current, minutesAway)
+        );
       }
     }
 
     localStorage.setItem(LAST_VISIT_KEY, String(now));
   }, []);
 
-  // Automatically update Pawly's needs every minute.
+  // Automatically update Pawly every minute.
   useEffect(() => {
     const interval = window.setInterval(() => {
-      setPet((current) => applyDecay(current, 1));
+      setPet((current) =>
+        applyTimeProgression(current, 1)
+      );
+
       localStorage.setItem(
         LAST_VISIT_KEY,
         String(Date.now())
@@ -111,10 +133,13 @@ export function usePet() {
 
   // Save pet state whenever it changes.
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(pet));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(pet)
+    );
   }, [pet]);
 
-  // Record the latest visit when the tab is closed or hidden.
+  // Record the latest visit when the tab closes.
   useEffect(() => {
     const updateLastVisit = () => {
       localStorage.setItem(
@@ -126,12 +151,18 @@ export function usePet() {
     window.addEventListener("pagehide", updateLastVisit);
 
     return () => {
-      window.removeEventListener("pagehide", updateLastVisit);
+      window.removeEventListener(
+        "pagehide",
+        updateLastVisit
+      );
     };
   }, []);
 
+  // Check whether an action is allowed.
   const canPerform = useCallback(
     (action: PetAction) => {
+      if (pet.isSleeping) return false;
+
       if (action === "feed") return pet.hunger > 0;
       if (action === "play") return pet.energy > 0;
       if (action === "rest") return pet.energy < 100;
@@ -141,6 +172,7 @@ export function usePet() {
     [pet]
   );
 
+  // Perform pet actions.
   const performAction = useCallback(
     (action: PetAction) => {
       if (!canPerform(action)) return;
@@ -157,6 +189,7 @@ export function usePet() {
           updated.experience += 5;
 
           setReaction("Mmm! My favourite snack! 🍎");
+          updated.mood = "happy";
         }
 
         if (action === "pet") {
@@ -165,6 +198,7 @@ export function usePet() {
           updated.experience += 5;
 
           setReaction("Purrrrr... I love you! ❤️");
+          updated.mood = "excited";
         }
 
         if (action === "play") {
@@ -174,26 +208,52 @@ export function usePet() {
           updated.experience += 10;
 
           setReaction("Catch me if you can! 🎾");
+          updated.mood = "excited";
         }
 
         if (action === "rest") {
-          updated.energy = clamp(current.energy + 25);
+          updated.isSleeping = true;
+          updated.mood = "sleepy";
 
-          setReaction("Wake me up when it's snack time... 😴");
+          setReaction(
+            "Goodnight! I'll feel better after some sleep. 😴"
+          );
         }
 
         // Handle level progression.
         if (updated.experience >= 100) {
           updated.experience -= 100;
           updated.level += 1;
+
           setReaction("I LEVELLED UP! Yay! 🎉");
         }
 
-        return updateMood(updated);
+        return updated;
       });
     },
     [canPerform]
   );
+
+  // Wake Pawly up.
+  const wakeUp = useCallback(() => {
+    if (!pet.isSleeping) return;
+
+    setPet((current) => {
+      const updated = {
+        ...current,
+        isSleeping: false,
+      };
+
+      updated.mood = getMood(updated);
+
+      return updated;
+    });
+
+    setLastAction(null);
+    setActionVersion((version) => version + 1);
+
+    setReaction("Good morning! I feel refreshed! ☀️");
+  }, [pet.isSleeping]);
 
   return {
     pet,
@@ -202,5 +262,6 @@ export function usePet() {
     actionVersion,
     canPerform,
     performAction,
+    wakeUp,
   };
 }
