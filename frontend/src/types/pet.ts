@@ -5,8 +5,9 @@ export type PetAction = "feed" | "pet" | "play" | "rest";
 
 export type PetMood =
   | "happy"
-  | "sleepy"
   | "hungry"
+  | "sleepy"
+  | "sad"
   | "excited"
   | "content";
 
@@ -19,5 +20,6 @@ export interface PetState {
   friendship: number;
   level: number;
   experience: number;
-  mood: string;
+  mood: PetMood;
+  isSleeping: boolean;
 }
