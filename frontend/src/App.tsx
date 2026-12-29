@@ -20,6 +20,11 @@ import { usePet } from "./hooks/usePet";
 import type { PetAction } from "./types/pet";
 import { PetCharacter } from "./components/PetCharacter";
 
+import {
+  getFriendshipStage,
+  getFriendshipMessage,
+} from "./utils/friendship";
+
 function App() {
   const {
     pet,
@@ -30,6 +35,11 @@ function App() {
     performAction,
     wakeUp,
   } = usePet();
+
+  const friendshipStage = getFriendshipStage(pet.friendship);
+
+  const friendshipMessage =
+    getFriendshipMessage(friendshipStage);
 
   const stats = [
     {
@@ -224,6 +234,52 @@ function App() {
               </span>
             </div>
 
+            {/* FRIENDSHIP CARD */}
+            <div className="rounded-3xl border border-pink-100 bg-gradient-to-br from-pink-50 to-purple-50 p-5 shadow-sm mb-7">
+
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Heart className="h-5 w-5 text-pink-500" />
+
+                  <h3 className="font-bold text-gray-800">
+                    Friendship
+                  </h3>
+                </div>
+
+                <span className="rounded-full bg-pink-100 px-3 py-1 text-xs font-bold text-pink-600">
+                  {friendshipStage}
+                </span>
+              </div>
+
+              <div className="mb-2 flex items-center justify-between text-sm">
+                <span className="text-gray-500">
+                  Your bond with Pawly
+                </span>
+
+                <span className="font-bold text-pink-600">
+                  {pet.friendship}/100
+                </span>
+              </div>
+
+              <div
+                className="h-3 overflow-hidden rounded-full bg-pink-100"
+                role="progressbar"
+                aria-label="Friendship"
+                aria-valuenow={pet.friendship}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-pink-400 to-purple-400 transition-all duration-500"
+                  style={{ width: `${pet.friendship}%` }}
+                />
+              </div>
+
+              <p className="mt-3 text-sm text-gray-500">
+                {friendshipMessage}
+              </p>
+            </div>
+
             {/* INDIVIDUAL STATS */}
             <div className="space-y-7">
               {stats.map((stat) => {
@@ -311,6 +367,7 @@ function App() {
 
         {/* PET ACTIONS */}
         <section className="mt-6 bg-white rounded-[2rem] p-6 shadow-sm">
+
           <div className="mb-5">
             <h3 className="text-xl font-black">
               Spend time with Pawly
