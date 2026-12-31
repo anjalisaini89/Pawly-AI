@@ -16,6 +16,11 @@ import {
   Coffee,
 } from "lucide-react";
 
+import {
+  getUnlockedReward,
+  getNextReward,
+} from "./utils/rewards";
+
 import { usePet } from "./hooks/usePet";
 import type { PetAction } from "./types/pet";
 import { PetCharacter } from "./components/PetCharacter";
@@ -41,7 +46,10 @@ function App() {
   const friendshipMessage =
     getFriendshipMessage(friendshipStage);
 
-  const stats = [
+  const unlockedReward = getUnlockedReward(pet.friendship);
+const nextReward = getNextReward(pet.friendship);
+
+    const stats = [
     {
       label: "Hunger",
       value: pet.hunger,
@@ -279,6 +287,52 @@ function App() {
                 {friendshipMessage}
               </p>
             </div>
+          {/* FRIENDSHIP REWARDS */}
+<div className="rounded-3xl border border-purple-100 bg-gradient-to-br from-purple-50 to-pink-50 p-5 mb-7">
+
+  <div className="flex items-center gap-2 mb-4">
+    <span className="text-2xl">🎁</span>
+    <h3 className="font-bold text-gray-800">
+      Friendship Rewards
+    </h3>
+  </div>
+
+  <div className="flex items-center gap-3">
+    <div className="bg-white rounded-2xl p-3 text-3xl shadow-sm">
+      {unlockedReward.accessory === "none"
+        ? "🐱"
+        : unlockedReward.accessory === "pink-bow"
+          ? "🎀"
+          : unlockedReward.accessory === "purple-collar"
+            ? "💜"
+            : "👑"}
+    </div>
+
+    <div>
+      <p className="font-bold text-purple-800">
+        {unlockedReward.name}
+      </p>
+      <p className="text-xs text-gray-500 mt-1">
+        {unlockedReward.description}
+      </p>
+    </div>
+  </div>
+
+  {nextReward ? (
+    <div className="mt-4 border-t border-purple-100 pt-3">
+      <p className="text-xs font-bold text-purple-600">
+        NEXT REWARD: {nextReward.name}
+      </p>
+      <p className="text-xs text-gray-500 mt-1">
+        {nextReward.friendshipRequired - pet.friendship} more friendship points to unlock!
+      </p>
+    </div>
+  ) : (
+    <p className="mt-4 text-sm font-bold text-purple-600">
+      ✨ All friendship rewards unlocked!
+    </p>
+  )}
+</div>
 
             {/* INDIVIDUAL STATS */}
             <div className="space-y-7">
