@@ -1,11 +1,14 @@
 
 import type { PetAction, PetMood } from "../types/pet";
+import type { PawlyAccessory } from "../utils/rewards";
 
 interface PetCharacterProps {
-  mood: string;
+  mood: PetMood;
   reaction: string;
   action: PetAction | null;
   actionVersion: number;
+  isSleeping: boolean;
+  accessory: PawlyAccessory;
 }
 
 export function PetCharacter({
@@ -13,8 +16,10 @@ export function PetCharacter({
   reaction,
   action,
   actionVersion,
+  isSleeping,
+  accessory,
 }: PetCharacterProps) {
-  const sleeping = mood === "sleepy" || action === "rest";
+  const sleeping = isSleeping;
   const hungry = mood === "hungry";
   const sad = mood === "sad";
   const excited = mood === "excited" || action === "play";
@@ -32,10 +37,10 @@ export function PetCharacter({
             ? "pawly-rest"
             : "pawly-idle";
 
-  const moodLabel: Record<string, string> = {
+  const moodLabel: Record<PetMood, string> = {
     happy: "Happy",
     hungry: "Hungry",
-    sleepy: "Sleepy",
+    sleepy: "Feeling tired",
     sad: "Feeling lonely",
     excited: "Excited",
     content: "Content",
@@ -67,6 +72,7 @@ export function PetCharacter({
             d="M72 112 L65 35 Q65 20 82 37 L125 78 Z"
             fill="#C4B5FD"
           />
+
           <path
             d="M228 112 L235 35 Q235 20 218 37 L175 78 Z"
             fill="#C4B5FD"
@@ -76,6 +82,7 @@ export function PetCharacter({
             d="M79 91 L76 52 L105 82 Z"
             fill="#F9A8D4"
           />
+
           <path
             d="M221 91 L224 52 L195 82 Z"
             fill="#F9A8D4"
@@ -99,6 +106,60 @@ export function PetCharacter({
             fill="#DDD6FE"
           />
 
+          {/* Pink bow */}
+          {accessory === "pink-bow" && (
+            <g>
+              <path
+                d="M91 76 Q65 48 59 76 Q65 100 91 84"
+                fill="#EC4899"
+                stroke="#BE185D"
+                strokeWidth="2"
+              />
+
+              <path
+                d="M91 76 Q117 48 123 76 Q117 100 91 84"
+                fill="#F472B6"
+                stroke="#BE185D"
+                strokeWidth="2"
+              />
+
+              <circle
+                cx="91"
+                cy="80"
+                r="7"
+                fill="#FDE68A"
+              />
+            </g>
+          )}
+
+          {/* Golden crown */}
+          {accessory === "golden-crown" && (
+            <g>
+              <path
+                d="M103 65 L108 29 L132 50 L150 17 L168 50 L192 29 L197 65 Z"
+                fill="#FACC15"
+                stroke="#CA8A04"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+
+              <rect
+                x="103"
+                y="62"
+                width="94"
+                height="13"
+                rx="4"
+                fill="#FBBF24"
+                stroke="#CA8A04"
+                strokeWidth="2"
+              />
+
+              <circle cx="150" cy="39" r="5" fill="#EC4899" />
+              <circle cx="116" cy="61" r="4" fill="#60A5FA" />
+              <circle cx="184" cy="61" r="4" fill="#60A5FA" />
+            </g>
+          )}
+
           {/* Cheeks */}
           <ellipse
             cx="91"
@@ -108,6 +169,7 @@ export function PetCharacter({
             fill="#F9A8D4"
             opacity={sad ? "0.2" : "0.65"}
           />
+
           <ellipse
             cx="209"
             cy="151"
@@ -128,6 +190,7 @@ export function PetCharacter({
                   strokeWidth="5"
                   strokeLinecap="round"
                 />
+
                 <path
                   d="M165 124 Q180 136 195 124"
                   fill="none"
@@ -145,6 +208,7 @@ export function PetCharacter({
                   strokeWidth="5"
                   strokeLinecap="round"
                 />
+
                 <path
                   d="M165 130 Q180 114 195 130"
                   fill="none"
@@ -162,6 +226,7 @@ export function PetCharacter({
                   ry={excited ? "13" : "10"}
                   fill="#5B477E"
                 />
+
                 <ellipse
                   cx="180"
                   cy="125"
@@ -169,6 +234,7 @@ export function PetCharacter({
                   ry={excited ? "13" : "10"}
                   fill="#5B477E"
                 />
+
                 <circle cx="123" cy="121" r="3" fill="white" />
                 <circle cx="183" cy="121" r="3" fill="white" />
               </>
@@ -201,7 +267,7 @@ export function PetCharacter({
           )}
 
           {/* Hungry indicator */}
-          {hungry && (
+          {hungry && !sleeping && (
             <text x="213" y="65" fontSize="27">
               🍎
             </text>
@@ -217,10 +283,21 @@ export function PetCharacter({
           {/* Excited hearts */}
           {(excited || beingPetted) && (
             <>
-              <text x="40" y="80" fontSize="22" className="pawly-sparkle">
+              <text
+                x="40"
+                y="80"
+                fontSize="22"
+                className="pawly-sparkle"
+              >
                 ♥
               </text>
-              <text x="230" y="105" fontSize="17" className="pawly-sparkle">
+
+              <text
+                x="230"
+                y="105"
+                fontSize="17"
+                className="pawly-sparkle"
+              >
                 ♥
               </text>
             </>
@@ -243,19 +320,47 @@ export function PetCharacter({
           />
 
           {/* Paws */}
-          <ellipse cx="105" cy="260" rx="25" ry="13" fill="#A78BFA" />
-          <ellipse cx="195" cy="260" rx="25" ry="13" fill="#A78BFA" />
+          <ellipse
+            cx="105"
+            cy="260"
+            rx="25"
+            ry="13"
+            fill="#A78BFA"
+          />
+
+          <ellipse
+            cx="195"
+            cy="260"
+            rx="25"
+            ry="13"
+            fill="#A78BFA"
+          />
 
           {/* Collar */}
           <path
             d="M112 192 Q150 210 188 192"
             fill="none"
-            stroke="#F472B6"
+            stroke={
+              accessory === "purple-collar" ||
+              accessory === "golden-crown"
+                ? "#8B5CF6"
+                : "#F472B6"
+            }
             strokeWidth="9"
             strokeLinecap="round"
           />
 
-          <circle cx="150" cy="205" r="8" fill="#FDE68A" />
+          {/* Collar pendant */}
+          <circle
+            cx="150"
+            cy="205"
+            r="8"
+            fill={
+              accessory === "golden-crown"
+                ? "#FACC15"
+                : "#FDE68A"
+            }
+          />
         </svg>
       </div>
 
