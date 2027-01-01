@@ -207,12 +207,14 @@ const nextReward = getNextReward(pet.friendship);
 
             {/* PET CHARACTER */}
             <div className="relative z-10">
-              <PetCharacter
-                mood={pet.mood}
-                reaction={reaction}
-                action={lastAction}
-                actionVersion={actionVersion}
-              />
+             <PetCharacter
+  mood={pet.mood}
+  reaction={reaction}
+  action={lastAction}
+  actionVersion={actionVersion}
+  isSleeping={pet.isSleeping}
+  accessory={unlockedReward.accessory}
+/>
             </div>
 
             {/* SLEEPING STATUS */}
