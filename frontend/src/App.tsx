@@ -25,6 +25,7 @@ import { usePet } from "./hooks/usePet";
 import type { PetAction } from "./types/pet";
 import { PetCharacter } from "./components/PetCharacter";
 import { FocusTimer } from "./components/FocusTimer";
+import { TaskPlanner } from "./components/TaskPlanner";
 
 import {
   getFriendshipStage,
@@ -474,6 +475,7 @@ const nextReward = getNextReward(pet.friendship);
           )}
         </section>
 <FocusTimer />
+<TaskPlanner />
         {/* FOOTER */}
         <footer className="text-center py-8 text-purple-400 text-xs">
           <p>
